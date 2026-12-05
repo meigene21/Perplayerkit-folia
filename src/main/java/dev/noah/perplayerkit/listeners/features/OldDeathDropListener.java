@@ -31,8 +31,13 @@ public class OldDeathDropListener implements Listener {
     public void onDeath(PlayerDeathEvent e) {
         Location loc = e.getEntity().getLocation();
         World world = loc.getWorld();
-        for(ItemStack item : e.getDrops()){
-            world.dropItem(loc, item);
+        if (world == null) {
+            return;
+        }
+        for (ItemStack item : e.getDrops()) {
+            if (item != null && !item.getType().isAir()) {
+                world.dropItem(loc, item);
+            }
         }
         e.getDrops().clear();
     }

@@ -86,6 +86,7 @@ public class GUI {
         lastMainMenuPage.remove(player);
         clearedEditors.remove(player);
         editorContexts.remove(player);
+        kitDeletionFlag.remove(player);
     }
 
     private static void setEditorContext(Player viewer, EditorContext context) {

@@ -438,8 +438,17 @@ public class KitManager {
     private void saveKitToDB(String key) {
         ItemStack[] snapshot = KitContents.copy(kitByKitIDMap.get(key));
         if (snapshot == null) return;
-        String data = Serializer.itemStackArrayToBase64(snapshot);
-        queueWrite(key, data);
+        // Offload heavy Base64 + BukkitObjectOutputStream serialization off the Folia region thread
+        storageWork.run(() -> {
+            String data = Serializer.itemStackArrayToBase64(snapshot);
+            try {
+                writeStoredData(key, data);
+                failedWrites.remove(key);
+            } catch (RuntimeException e) {
+                failedWrites.put(key, data);
+                throw e;
+            }
+        });
     }
 
     private void writeStoredData(String key, String data) {

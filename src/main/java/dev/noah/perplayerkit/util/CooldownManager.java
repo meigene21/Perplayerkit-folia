@@ -38,7 +38,17 @@ public class CooldownManager {
     public boolean isOnCooldown(String key) {
         Long timestamp = cooldownMap.get(key);
         if (timestamp == null) return false;
-        return System.currentTimeMillis() - timestamp < cooldownInSeconds * 1000;
+        if (System.currentTimeMillis() - timestamp < cooldownInSeconds * 1000) {
+            return true;
+        }
+        cooldownMap.remove(key, timestamp);
+        return false;
+    }
+
+    public void remove(UUID uuid) {
+        if (uuid != null) {
+            cooldownMap.remove(uuid.toString());
+        }
     }
 
     public boolean isOnCooldown(UUID uuid) {

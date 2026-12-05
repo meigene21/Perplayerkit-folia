@@ -21,6 +21,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -69,6 +70,12 @@ public class RegearCommand implements CommandExecutor, Listener {
             return;
         }
         damageCooldownManager.setCooldown(player);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        damageCooldownManager.remove(event.getPlayer().getUniqueId());
+        commandCooldownManager.remove(event.getPlayer().getUniqueId());
     }
 
     @Override
@@ -151,7 +158,6 @@ public class RegearCommand implements CommandExecutor, Listener {
         player.closeInventory();
 
         if (!KitManager.get().regearLastKit(player)) return;
-        player.updateInventory();
 
         announceRegearSuccess(player);
     }
@@ -186,9 +192,6 @@ public class RegearCommand implements CommandExecutor, Listener {
 
     private void handleCommandMode(Player player) {
         if (!ActionGuards.allowed(player, "perplayerkit.regear") || isElytraBlocked(player) || !hasLastKit(player)) {
-            return;
-        }
-        if (isElytraBlocked(player)) {
             return;
         }
         if (isDamageCooldownBlocked(player)) {
@@ -266,7 +269,6 @@ public class RegearCommand implements CommandExecutor, Listener {
 
         public RegearInventoryHolder(Player player) {
             this.player = player;
-            this.inventory = Bukkit.createInventory(this, 27);
         }
 
         public Player player() {
